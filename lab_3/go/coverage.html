@@ -1,0 +1,1431 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>data_structures: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">lab3/data_structures/array.go (95.5%)</option>
+				
+				<option value="file1">lab3/data_structures/avl_tree.go (87.7%)</option>
+				
+				<option value="file2">lab3/data_structures/forward_list.go (95.4%)</option>
+				
+				<option value="file3">lab3/data_structures/hash_table.go (88.6%)</option>
+				
+				<option value="file4">lab3/data_structures/linked_list.go (90.6%)</option>
+				
+				<option value="file5">lab3/data_structures/queue.go (98.3%)</option>
+				
+				<option value="file6">lab3/data_structures/stack.go (98.2%)</option>
+				
+				<option value="file7">lab3/main.go (0.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package data_structures
+
+import (
+        "encoding/binary"
+        "fmt"
+        "io"
+)
+
+type Array struct {
+        data     []string
+        size     int
+        capacity int
+}
+
+func NewArray() *Array <span class="cov8" title="1">{
+        return &amp;Array{
+                data:     make([]string, 1),
+                size:     0,
+                capacity: 1,
+        }
+}</span>
+
+func (a *Array) resize(newCap int) <span class="cov8" title="1">{
+        newData := make([]string, newCap)
+        copy(newData, a.data)
+        a.data = newData
+        a.capacity = newCap
+}</span>
+
+func (a *Array) PushBack(value string) <span class="cov8" title="1">{
+        if a.size == a.capacity </span><span class="cov8" title="1">{
+                a.resize(a.capacity * 2)
+        }</span>
+        <span class="cov8" title="1">a.data[a.size] = value
+        a.size++</span>
+}
+
+func (a *Array) Get(index int) string <span class="cov8" title="1">{
+        if index &lt; 0 || index &gt;= a.size </span><span class="cov0" title="0">{
+                panic("out of bounds")</span>
+        }
+        <span class="cov8" title="1">return a.data[index]</span>
+}
+
+func (a *Array) Length() int <span class="cov8" title="1">{
+        return a.size
+}</span>
+
+func (a *Array) Read(w io.Writer) <span class="cov8" title="1">{
+        if w == nil </span><span class="cov0" title="0">{
+                w = io.Discard
+        }</span>
+        <span class="cov8" title="1">for i := 0; i &lt; a.size; i++ </span><span class="cov8" title="1">{
+                fmt.Fprintf(w, "%s ", a.data[i])
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintln(w)</span>
+}
+
+func (a *Array) SaveBin(w io.Writer) error <span class="cov8" title="1">{
+        binary.Write(w, binary.LittleEndian, int32(a.size))
+        for i := 0; i &lt; a.size; i++ </span><span class="cov8" title="1">{
+                str := a.data[i]
+                binary.Write(w, binary.LittleEndian, int32(len(str)))
+                w.Write([]byte(str))
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (a *Array) LoadBin(r io.Reader) error <span class="cov8" title="1">{
+        var newSize int32
+        binary.Read(r, binary.LittleEndian, &amp;newSize)
+        for i := 0; i &lt; int(newSize); i++ </span><span class="cov8" title="1">{
+                var len int32
+                binary.Read(r, binary.LittleEndian, &amp;len)
+                buf := make([]byte, len)
+                io.ReadFull(r, buf)
+                a.PushBack(string(buf))
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (a *Array) SaveText(w io.Writer) error <span class="cov8" title="1">{
+        fmt.Fprintf(w, "%d ", a.size)
+        for i := 0; i &lt; a.size; i++ </span><span class="cov8" title="1">{
+                fmt.Fprintf(w, "%s ", a.data[i])
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (a *Array) LoadText(r io.Reader) error <span class="cov8" title="1">{
+        var newSize int
+        fmt.Fscanf(r, "%d", &amp;newSize)
+        for i := 0; i &lt; newSize; i++ </span><span class="cov8" title="1">{
+                var str string
+                fmt.Fscanf(r, "%s", &amp;str)
+                a.PushBack(str)
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package data_structures
+
+import (
+        "encoding/binary"
+        "fmt"
+        "io"
+)
+
+type tNode struct {
+        value  int
+        height int
+        left   *tNode
+        right  *tNode
+}
+
+type AvlTree struct {
+        root *tNode
+}
+
+func NewAvlTree() *AvlTree <span class="cov8" title="1">{
+        return &amp;AvlTree{root: nil}
+}</span>
+
+func height(n *tNode) int <span class="cov8" title="1">{
+        if n == nil </span><span class="cov8" title="1">{
+                return 0
+        }</span>
+        <span class="cov8" title="1">return n.height</span>
+}
+
+func max(a, b int) int <span class="cov8" title="1">{
+        if a &gt; b </span><span class="cov8" title="1">{
+                return a
+        }</span>
+        <span class="cov8" title="1">return b</span>
+}
+
+func updateHeight(n *tNode) <span class="cov8" title="1">{
+        n.height = 1 + max(height(n.left), height(n.right))
+}</span>
+
+func balanceFactor(n *tNode) int <span class="cov8" title="1">{
+        if n == nil </span><span class="cov0" title="0">{
+                return 0
+        }</span>
+        <span class="cov8" title="1">return height(n.left) - height(n.right)</span>
+}
+
+func rotateRight(y *tNode) *tNode <span class="cov8" title="1">{
+        x := y.left
+        sub := x.right
+        x.right = y
+        y.left = sub
+        updateHeight(y)
+        updateHeight(x)
+        return x
+}</span>
+
+func rotateLeft(x *tNode) *tNode <span class="cov8" title="1">{
+        y := x.right
+        sub := y.left
+        y.left = x
+        x.right = sub
+        updateHeight(x)
+        updateHeight(y)
+        return y
+}</span>
+
+func balance(n *tNode) *tNode <span class="cov8" title="1">{
+        if n == nil </span><span class="cov0" title="0">{
+                return n
+        }</span>
+        <span class="cov8" title="1">updateHeight(n)
+        bf := balanceFactor(n)
+        if bf &gt; 1 </span><span class="cov8" title="1">{
+                if balanceFactor(n.left) &lt; 0 </span><span class="cov8" title="1">{
+                        n.left = rotateLeft(n.left)
+                }</span>
+                <span class="cov8" title="1">return rotateRight(n)</span>
+        }
+        <span class="cov8" title="1">if bf &lt; -1 </span><span class="cov8" title="1">{
+                if balanceFactor(n.right) &gt; 0 </span><span class="cov8" title="1">{
+                        n.right = rotateRight(n.right)
+                }</span>
+                <span class="cov8" title="1">return rotateLeft(n)</span>
+        }
+        <span class="cov8" title="1">return n</span>
+}
+
+func (t *AvlTree) insertNode(n *tNode, val int) *tNode <span class="cov8" title="1">{
+        if n == nil </span><span class="cov8" title="1">{
+                return &amp;tNode{value: val, height: 1}
+        }</span>
+        <span class="cov8" title="1">if val &lt; n.value </span><span class="cov8" title="1">{
+                n.left = t.insertNode(n.left, val)
+        }</span> else<span class="cov8" title="1"> if val &gt; n.value </span><span class="cov8" title="1">{
+                n.right = t.insertNode(n.right, val)
+        }</span> else<span class="cov0" title="0"> {
+                return n
+        }</span>
+        <span class="cov8" title="1">return balance(n)</span>
+}
+
+func (t *AvlTree) Insert(val int) <span class="cov8" title="1">{
+        t.root = t.insertNode(t.root, val)
+}</span>
+
+func (t *AvlTree) readPreOrder(n *tNode, w io.Writer) <span class="cov0" title="0">{
+        if n == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">fmt.Fprintf(w, "%d ", n.value)
+        t.readPreOrder(n.left, w)
+        t.readPreOrder(n.right, w)</span>
+}
+
+func (t *AvlTree) Read(w io.Writer) <span class="cov0" title="0">{
+        if w == nil </span><span class="cov0" title="0">{
+                w = io.Discard
+        }</span>
+        <span class="cov0" title="0">t.readPreOrder(t.root, w)
+        fmt.Fprintln(w)</span>
+}
+
+func (t *AvlTree) Find(val int) bool <span class="cov8" title="1">{
+        curr := t.root
+        for curr != nil </span><span class="cov8" title="1">{
+                if curr.value == val </span><span class="cov8" title="1">{
+                        return true
+                }</span>
+                <span class="cov8" title="1">if val &lt; curr.value </span><span class="cov8" title="1">{
+                        curr = curr.left
+                }</span> else<span class="cov8" title="1"> {
+                        curr = curr.right
+                }</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
+func (t *AvlTree) minNode(n *tNode) *tNode <span class="cov8" title="1">{
+        for n.left != nil </span><span class="cov0" title="0">{
+                n = n.left
+        }</span>
+        <span class="cov8" title="1">return n</span>
+}
+
+func (t *AvlTree) removeNode(n *tNode, val int) *tNode <span class="cov8" title="1">{
+        if n == nil </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">if val &lt; n.value </span><span class="cov0" title="0">{
+                n.left = t.removeNode(n.left, val)
+        }</span> else<span class="cov8" title="1"> if val &gt; n.value </span><span class="cov8" title="1">{
+                n.right = t.removeNode(n.right, val)
+        }</span> else<span class="cov8" title="1"> {
+                if n.left == nil || n.right == nil </span><span class="cov8" title="1">{
+                        var temp *tNode
+                        if n.left != nil </span><span class="cov0" title="0">{
+                                temp = n.left
+                        }</span> else<span class="cov8" title="1"> {
+                                temp = n.right
+                        }</span>
+                        <span class="cov8" title="1">if temp == nil </span><span class="cov8" title="1">{
+                                n = nil
+                        }</span> else<span class="cov0" title="0"> {
+                                *n = *temp
+                        }</span>
+                } else<span class="cov8" title="1"> {
+                        temp := t.minNode(n.right)
+                        n.value = temp.value
+                        n.right = t.removeNode(n.right, temp.value)
+                }</span>
+        }
+        <span class="cov8" title="1">if n == nil </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">return balance(n)</span>
+}
+
+func (t *AvlTree) Remove(val int) <span class="cov8" title="1">{
+        t.root = t.removeNode(t.root, val)
+}</span>
+
+func (t *AvlTree) saveNodeBin(n *tNode, w io.Writer) <span class="cov8" title="1">{
+        hasNode := n != nil
+        binary.Write(w, binary.LittleEndian, hasNode)
+        if hasNode </span><span class="cov8" title="1">{
+                binary.Write(w, binary.LittleEndian, int32(n.value))
+                t.saveNodeBin(n.left, w)
+                t.saveNodeBin(n.right, w)
+        }</span>
+}
+
+func (t *AvlTree) SaveBin(w io.Writer) error <span class="cov8" title="1">{
+        t.saveNodeBin(t.root, w)
+        return nil
+}</span>
+
+func (t *AvlTree) loadNodeBin(r io.Reader) *tNode <span class="cov8" title="1">{
+        var hasNode bool
+        binary.Read(r, binary.LittleEndian, &amp;hasNode)
+        if !hasNode </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">var val int32
+        binary.Read(r, binary.LittleEndian, &amp;val)
+        n := &amp;tNode{value: int(val)}
+        n.left = t.loadNodeBin(r)
+        n.right = t.loadNodeBin(r)
+        updateHeight(n)
+        return n</span>
+}
+
+func (t *AvlTree) LoadBin(r io.Reader) error <span class="cov8" title="1">{
+        t.root = t.loadNodeBin(r)
+        return nil
+}</span>
+
+func (t *AvlTree) saveNodeText(n *tNode, w io.Writer) <span class="cov8" title="1">{
+        if n == nil </span><span class="cov8" title="1">{
+                fmt.Fprintf(w, "# ")
+                return
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintf(w, "%d ", n.value)
+        t.saveNodeText(n.left, w)
+        t.saveNodeText(n.right, w)</span>
+}
+
+func (t *AvlTree) SaveText(w io.Writer) error <span class="cov8" title="1">{
+        t.saveNodeText(t.root, w)
+        return nil
+}</span>
+
+func (t *AvlTree) loadNodeText(r io.Reader) *tNode <span class="cov8" title="1">{
+        var token string
+        fmt.Fscanf(r, "%s", &amp;token)
+        if token == "#" </span><span class="cov8" title="1">{
+                return nil
+        }</span>
+        <span class="cov8" title="1">var val int
+        fmt.Sscanf(token, "%d", &amp;val)
+        n := &amp;tNode{value: val}
+        n.left = t.loadNodeText(r)
+        n.right = t.loadNodeText(r)
+        updateHeight(n)
+        return n</span>
+}
+
+func (t *AvlTree) LoadText(r io.Reader) error <span class="cov8" title="1">{
+        t.root = t.loadNodeText(r)
+        return nil
+}</span>
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package data_structures
+
+import (
+        "encoding/binary"
+        "fmt"
+        "io"
+)
+
+type fNode struct {
+        value string
+        next  *fNode
+}
+
+type ForwardList struct {
+        head *fNode
+}
+
+func NewForwardList() *ForwardList <span class="cov8" title="1">{
+        return &amp;ForwardList{head: nil}
+}</span>
+
+func (l *ForwardList) PushFront(value string) <span class="cov8" title="1">{
+        l.head = &amp;fNode{value: value, next: l.head}
+}</span>
+
+func (l *ForwardList) PushBack(value string) <span class="cov8" title="1">{
+        newNode := &amp;fNode{value: value}
+        if l.head == nil </span><span class="cov8" title="1">{
+                l.head = newNode
+                return
+        }</span>
+        <span class="cov8" title="1">curr := l.head
+        for curr.next != nil </span><span class="cov8" title="1">{
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">curr.next = newNode</span>
+}
+
+func (l *ForwardList) InsertBefore(beforeValue, value string) <span class="cov8" title="1">{
+        if l.head == nil </span><span class="cov8" title="1">{
+                return
+        }</span>
+        <span class="cov8" title="1">if l.head.value == beforeValue </span><span class="cov8" title="1">{
+                l.PushFront(value)
+                return
+        }</span>
+        <span class="cov8" title="1">curr := l.head
+        for curr.next != nil </span><span class="cov8" title="1">{
+                if curr.next.value == beforeValue </span><span class="cov8" title="1">{
+                        curr.next = &amp;fNode{value: value, next: curr.next}
+                        return
+                }</span>
+                <span class="cov8" title="1">curr = curr.next</span>
+        }
+}
+
+func (l *ForwardList) InsertAfter(afterValue, value string) <span class="cov8" title="1">{
+        curr := l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                if curr.value == afterValue </span><span class="cov8" title="1">{
+                        curr.next = &amp;fNode{value: value, next: curr.next}
+                        return
+                }</span>
+                <span class="cov8" title="1">curr = curr.next</span>
+        }
+}
+
+func (l *ForwardList) PopFront() string <span class="cov8" title="1">{
+        if l.head == nil </span><span class="cov8" title="1">{
+                return ""
+        }</span>
+        <span class="cov8" title="1">val := l.head.value
+        l.head = l.head.next
+        return val</span>
+}
+
+func (l *ForwardList) PopBack() string <span class="cov8" title="1">{
+        if l.head == nil </span><span class="cov8" title="1">{
+                return ""
+        }</span>
+        <span class="cov8" title="1">if l.head.next == nil </span><span class="cov0" title="0">{
+                val := l.head.value
+                l.head = nil
+                return val
+        }</span>
+        <span class="cov8" title="1">curr := l.head
+        for curr.next.next != nil </span><span class="cov8" title="1">{
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">val := curr.next.value
+        curr.next = nil
+        return val</span>
+}
+
+func (l *ForwardList) RemoveBefore(beforeValue string) string <span class="cov8" title="1">{
+        if l.head == nil || l.head.next == nil </span><span class="cov8" title="1">{
+                return ""
+        }</span>
+        <span class="cov8" title="1">if l.head.next.value == beforeValue </span><span class="cov0" title="0">{
+                return l.PopFront()
+        }</span>
+        <span class="cov8" title="1">curr := l.head
+        for curr.next != nil &amp;&amp; curr.next.next != nil </span><span class="cov8" title="1">{
+                if curr.next.next.value == beforeValue </span><span class="cov8" title="1">{
+                        val := curr.next.value
+                        curr.next = curr.next.next
+                        return val
+                }</span>
+                <span class="cov8" title="1">curr = curr.next</span>
+        }
+        <span class="cov8" title="1">return ""</span>
+}
+
+func (l *ForwardList) RemoveAfter(afterValue string) string <span class="cov8" title="1">{
+        curr := l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                if curr.value == afterValue </span><span class="cov8" title="1">{
+                        if curr.next != nil </span><span class="cov8" title="1">{
+                                val := curr.next.value
+                                curr.next = curr.next.next
+                                return val
+                        }</span>
+                        <span class="cov8" title="1">return ""</span>
+                }
+                <span class="cov8" title="1">curr = curr.next</span>
+        }
+        <span class="cov8" title="1">return ""</span>
+}
+
+func (l *ForwardList) Remove(value string) string <span class="cov8" title="1">{
+        if l.head == nil </span><span class="cov8" title="1">{
+                return ""
+        }</span>
+        <span class="cov8" title="1">if l.head.value == value </span><span class="cov0" title="0">{
+                return l.PopFront()
+        }</span>
+        <span class="cov8" title="1">curr := l.head
+        for curr.next != nil </span><span class="cov8" title="1">{
+                if curr.next.value == value </span><span class="cov8" title="1">{
+                        val := curr.next.value
+                        curr.next = curr.next.next
+                        return val
+                }</span>
+                <span class="cov8" title="1">curr = curr.next</span>
+        }
+        <span class="cov8" title="1">return ""</span>
+}
+
+func (l *ForwardList) Find(value string) bool <span class="cov8" title="1">{
+        curr := l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                if curr.value == value </span><span class="cov8" title="1">{
+                        return true
+                }</span>
+                <span class="cov8" title="1">curr = curr.next</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
+func (l *ForwardList) Read(w io.Writer) <span class="cov8" title="1">{
+        if w == nil </span><span class="cov0" title="0">{
+                w = io.Discard
+        }</span>
+        <span class="cov8" title="1">curr := l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                fmt.Fprintf(w, "%s ", curr.value)
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintln(w)</span>
+}
+
+func (l *ForwardList) SaveBin(w io.Writer) error <span class="cov8" title="1">{
+        count := 0
+        curr := l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                count++
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">binary.Write(w, binary.LittleEndian, int32(count))
+        curr = l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                binary.Write(w, binary.LittleEndian, int32(len(curr.value)))
+                w.Write([]byte(curr.value))
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (l *ForwardList) LoadBin(r io.Reader) error <span class="cov8" title="1">{
+        var count int32
+        binary.Read(r, binary.LittleEndian, &amp;count)
+        for i := 0; i &lt; int(count); i++ </span><span class="cov8" title="1">{
+                var len int32
+                binary.Read(r, binary.LittleEndian, &amp;len)
+                buf := make([]byte, len)
+                io.ReadFull(r, buf)
+                l.PushBack(string(buf))
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (l *ForwardList) SaveText(w io.Writer) error <span class="cov8" title="1">{
+        count := 0
+        curr := l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                count++
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintf(w, "%d ", count)
+        curr = l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                fmt.Fprintf(w, "%s ", curr.value)
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (l *ForwardList) LoadText(r io.Reader) error <span class="cov8" title="1">{
+        var count int
+        fmt.Fscanf(r, "%d", &amp;count)
+        for i := 0; i &lt; count; i++ </span><span class="cov8" title="1">{
+                var str string
+                fmt.Fscanf(r, "%s", &amp;str)
+                l.PushBack(str)
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package data_structures
+
+import (
+        "encoding/binary"
+        "fmt"
+        "io"
+)
+
+type Method int
+
+const (
+        LINEAR Method = iota
+        DOUBLE
+)
+
+type entry struct {
+        key        string
+        value      string
+        isOccupied bool
+        isDeleted  bool
+}
+
+type HashTable struct {
+        data     []entry
+        size     int
+        capacity int
+        method   Method
+}
+
+func NewHashTable(cap int, m Method) *HashTable <span class="cov8" title="1">{
+        if cap == 0 </span><span class="cov0" title="0">{
+                cap = 16
+        }</span>
+        <span class="cov8" title="1">return &amp;HashTable{
+                data:     make([]entry, cap),
+                size:     0,
+                capacity: cap,
+                method:   m,
+        }</span>
+}
+
+func (h *HashTable) foldingHash(key string) int <span class="cov8" title="1">{
+        sumAscii := 0
+        for _, c := range []byte(key) </span><span class="cov8" title="1">{
+                sumAscii += int(c)
+        }</span>
+        <span class="cov8" title="1">sum := 0
+        k := sumAscii
+        for k &gt; 0 </span><span class="cov8" title="1">{
+                sum += k % 1000
+                k /= 1000
+        }</span>
+        <span class="cov8" title="1">return sum</span>
+}
+
+func (h *HashTable) resize() <span class="cov8" title="1">{
+        oldData := h.data
+        h.capacity *= 2
+        h.data = make([]entry, h.capacity)
+        h.size = 0
+        for i := 0; i &lt; len(oldData); i++ </span><span class="cov8" title="1">{
+                if oldData[i].isOccupied &amp;&amp; !oldData[i].isDeleted </span><span class="cov8" title="1">{
+                        h.Insert(oldData[i].key, oldData[i].value)
+                }</span>
+        }
+}
+
+func (h *HashTable) Insert(key, value string) <span class="cov8" title="1">{
+        if h.size*10 &gt;= h.capacity*7 </span><span class="cov8" title="1">{
+                h.resize()
+        }</span>
+        <span class="cov8" title="1">baseHash := h.foldingHash(key)
+        index := baseHash % h.capacity
+        step := 1
+        if h.method == DOUBLE </span><span class="cov0" title="0">{
+                step = 7 - (baseHash % 7)
+        }</span>
+        <span class="cov8" title="1">firstDeleted := -1
+        for i := 0; i &lt; h.capacity; i++ </span><span class="cov8" title="1">{
+                if !h.data[index].isOccupied </span><span class="cov8" title="1">{
+                        if firstDeleted != -1 </span><span class="cov0" title="0">{
+                                index = firstDeleted
+                        }</span>
+                        <span class="cov8" title="1">h.data[index].key = key
+                        h.data[index].value = value
+                        h.data[index].isOccupied = true
+                        h.data[index].isDeleted = false
+                        h.size++
+                        return</span>
+                } else<span class="cov8" title="1"> if h.data[index].isDeleted </span><span class="cov0" title="0">{
+                        if firstDeleted == -1 </span><span class="cov0" title="0">{
+                                firstDeleted = index
+                        }</span>
+                } else<span class="cov8" title="1"> if h.data[index].key == key </span><span class="cov0" title="0">{
+                        h.data[index].value = value
+                        return
+                }</span>
+                <span class="cov8" title="1">index = (index + step) % h.capacity</span>
+        }
+}
+
+func (h *HashTable) Find(key string) (string, bool) <span class="cov8" title="1">{
+        baseHash := h.foldingHash(key)
+        index := baseHash % h.capacity
+        step := 1
+        if h.method == DOUBLE </span><span class="cov0" title="0">{
+                step = 7 - (baseHash % 7)
+        }</span>
+        <span class="cov8" title="1">for i := 0; i &lt; h.capacity; i++ </span><span class="cov8" title="1">{
+                if !h.data[index].isOccupied </span><span class="cov8" title="1">{
+                        return "", false
+                }</span>
+                <span class="cov8" title="1">if !h.data[index].isDeleted &amp;&amp; h.data[index].key == key </span><span class="cov8" title="1">{
+                        return h.data[index].value, true
+                }</span>
+                <span class="cov8" title="1">index = (index + step) % h.capacity</span>
+        }
+        <span class="cov0" title="0">return "", false</span>
+}
+
+func (h *HashTable) Remove(key string) string <span class="cov8" title="1">{
+        baseHash := h.foldingHash(key)
+        index := baseHash % h.capacity
+        step := 1
+        if h.method == DOUBLE </span><span class="cov0" title="0">{
+                step = 7 - (baseHash % 7)
+        }</span>
+        <span class="cov8" title="1">for i := 0; i &lt; h.capacity; i++ </span><span class="cov8" title="1">{
+                if !h.data[index].isOccupied </span><span class="cov0" title="0">{
+                        return ""
+                }</span>
+                <span class="cov8" title="1">if !h.data[index].isDeleted &amp;&amp; h.data[index].key == key </span><span class="cov8" title="1">{
+                        h.data[index].isDeleted = true
+                        h.size--
+                        return h.data[index].value
+                }</span>
+                <span class="cov0" title="0">index = (index + step) % h.capacity</span>
+        }
+        <span class="cov0" title="0">return ""</span>
+}
+
+func (h *HashTable) SaveBin(w io.Writer) error <span class="cov8" title="1">{
+        binary.Write(w, binary.LittleEndian, int32(h.capacity))
+        binary.Write(w, binary.LittleEndian, int32(h.size))
+        binary.Write(w, binary.LittleEndian, int32(h.method))
+        for i := 0; i &lt; h.capacity; i++ </span><span class="cov8" title="1">{
+                if h.data[i].isOccupied &amp;&amp; !h.data[i].isDeleted </span><span class="cov8" title="1">{
+                        binary.Write(w, binary.LittleEndian, int32(len(h.data[i].key)))
+                        w.Write([]byte(h.data[i].key))
+                        binary.Write(w, binary.LittleEndian, int32(len(h.data[i].value)))
+                        w.Write([]byte(h.data[i].value))
+                }</span>
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (h *HashTable) LoadBin(r io.Reader) error <span class="cov8" title="1">{
+        var cap, size, m int32
+        binary.Read(r, binary.LittleEndian, &amp;cap)
+        binary.Read(r, binary.LittleEndian, &amp;size)
+        binary.Read(r, binary.LittleEndian, &amp;m)
+        h.capacity = int(cap)
+        h.size = 0
+        h.method = Method(m)
+        h.data = make([]entry, h.capacity)
+        for i := 0; i &lt; int(size); i++ </span><span class="cov8" title="1">{
+                var kLen, vLen int32
+                binary.Read(r, binary.LittleEndian, &amp;kLen)
+                kBuf := make([]byte, kLen)
+                io.ReadFull(r, kBuf)
+                binary.Read(r, binary.LittleEndian, &amp;vLen)
+                vBuf := make([]byte, vLen)
+                io.ReadFull(r, vBuf)
+                h.Insert(string(kBuf), string(vBuf))
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (h *HashTable) SaveText(w io.Writer) error <span class="cov8" title="1">{
+        fmt.Fprintf(w, "%d %d %d ", h.capacity, int(h.method), h.size)
+        for i := 0; i &lt; h.capacity; i++ </span><span class="cov8" title="1">{
+                if h.data[i].isOccupied &amp;&amp; !h.data[i].isDeleted </span><span class="cov8" title="1">{
+                        fmt.Fprintf(w, "%s %s ", h.data[i].key, h.data[i].value)
+                }</span>
+        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (h *HashTable) LoadText(r io.Reader) error <span class="cov8" title="1">{
+        var cap, m, size int
+        fmt.Fscanf(r, "%d %d %d", &amp;cap, &amp;m, &amp;size)
+        h.capacity = cap
+        h.size = 0
+        h.method = Method(m)
+        h.data = make([]entry, h.capacity)
+        for i := 0; i &lt; size; i++ </span><span class="cov8" title="1">{
+                var k, v string
+                fmt.Fscanf(r, "%s %s", &amp;k, &amp;v)
+                h.Insert(k, v)
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package data_structures
+
+import (
+        "encoding/binary"
+        "fmt"
+        "io"
+)
+
+type lNode struct {
+        value string
+        next  *lNode
+        prev  *lNode
+}
+
+type LinkedList struct {
+        head *lNode
+        tail *lNode
+}
+
+func NewLinkedList() *LinkedList <span class="cov8" title="1">{
+        return &amp;LinkedList{head: nil, tail: nil}
+}</span>
+
+func (l *LinkedList) PushFront(value string) <span class="cov8" title="1">{
+        newNode := &amp;lNode{value: value, next: l.head}
+        if l.head != nil </span><span class="cov8" title="1">{
+                l.head.prev = newNode
+        }</span> else<span class="cov0" title="0"> {
+                l.tail = newNode
+        }</span>
+        <span class="cov8" title="1">l.head = newNode</span>
+}
+
+func (l *LinkedList) PushBack(value string) <span class="cov8" title="1">{
+        newNode := &amp;lNode{value: value, prev: l.tail}
+        if l.tail != nil </span><span class="cov8" title="1">{
+                l.tail.next = newNode
+        }</span> else<span class="cov8" title="1"> {
+                l.head = newNode
+        }</span>
+        <span class="cov8" title="1">l.tail = newNode</span>
+}
+
+func (l *LinkedList) InsertBefore(beforeValue, value string) <span class="cov8" title="1">{
+        curr := l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                if curr.value == beforeValue </span><span class="cov8" title="1">{
+                        if curr == l.head </span><span class="cov0" title="0">{
+                                l.PushFront(value)
+                        }</span> else<span class="cov8" title="1"> {
+                                newNode := &amp;lNode{value: value, next: curr, prev: curr.prev}
+                                curr.prev.next = newNode
+                                curr.prev = newNode
+                        }</span>
+                        <span class="cov8" title="1">return</span>
+                }
+                <span class="cov8" title="1">curr = curr.next</span>
+        }
+}
+
+func (l *LinkedList) InsertAfter(afterValue, value string) <span class="cov8" title="1">{
+        curr := l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                if curr.value == afterValue </span><span class="cov8" title="1">{
+                        if curr == l.tail </span><span class="cov0" title="0">{
+                                l.PushBack(value)
+                        }</span> else<span class="cov8" title="1"> {
+                                newNode := &amp;lNode{value: value, next: curr.next, prev: curr}
+                                curr.next.prev = newNode
+                                curr.next = newNode
+                        }</span>
+                        <span class="cov8" title="1">return</span>
+                }
+                <span class="cov8" title="1">curr = curr.next</span>
+        }
+}
+
+func (l *LinkedList) PopFront() string <span class="cov8" title="1">{
+        if l.head == nil </span><span class="cov8" title="1">{
+                return ""
+        }</span>
+        <span class="cov8" title="1">val := l.head.value
+        l.head = l.head.next
+        if l.head != nil </span><span class="cov8" title="1">{
+                l.head.prev = nil
+        }</span> else<span class="cov0" title="0"> {
+                l.tail = nil
+        }</span>
+        <span class="cov8" title="1">return val</span>
+}
+
+func (l *LinkedList) PopBack() string <span class="cov8" title="1">{
+        if l.tail == nil </span><span class="cov8" title="1">{
+                return ""
+        }</span>
+        <span class="cov8" title="1">val := l.tail.value
+        l.tail = l.tail.prev
+        if l.tail != nil </span><span class="cov0" title="0">{
+                l.tail.next = nil
+        }</span> else<span class="cov8" title="1"> {
+                l.head = nil
+        }</span>
+        <span class="cov8" title="1">return val</span>
+}
+
+func (l *LinkedList) RemoveBefore(beforeValue string) string <span class="cov8" title="1">{
+        curr := l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                if curr.value == beforeValue </span><span class="cov8" title="1">{
+                        if curr.prev == nil </span><span class="cov0" title="0">{
+                                return ""
+                        }</span>
+                        <span class="cov8" title="1">toDelete := curr.prev
+                        val := toDelete.value
+                        if toDelete == l.head </span><span class="cov0" title="0">{
+                                l.head = curr
+                                curr.prev = nil
+                        }</span> else<span class="cov8" title="1"> {
+                                toDelete.prev.next = curr
+                                curr.prev = toDelete.prev
+                        }</span>
+                        <span class="cov8" title="1">return val</span>
+                }
+                <span class="cov8" title="1">curr = curr.next</span>
+        }
+        <span class="cov8" title="1">return ""</span>
+}
+
+func (l *LinkedList) RemoveAfter(afterValue string) string <span class="cov8" title="1">{
+        curr := l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                if curr.value == afterValue </span><span class="cov8" title="1">{
+                        if curr.next == nil </span><span class="cov0" title="0">{
+                                return ""
+                        }</span>
+                        <span class="cov8" title="1">toDelete := curr.next
+                        val := toDelete.value
+                        if toDelete == l.tail </span><span class="cov0" title="0">{
+                                l.tail = curr
+                                curr.next = nil
+                        }</span> else<span class="cov8" title="1"> {
+                                curr.next = toDelete.next
+                                toDelete.next.prev = curr
+                        }</span>
+                        <span class="cov8" title="1">return val</span>
+                }
+                <span class="cov8" title="1">curr = curr.next</span>
+        }
+        <span class="cov8" title="1">return ""</span>
+}
+
+func (l *LinkedList) Remove(value string) string <span class="cov8" title="1">{
+        curr := l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                if curr.value == value </span><span class="cov8" title="1">{
+                        val := curr.value
+                        if curr == l.head </span><span class="cov8" title="1">{
+                                return l.PopFront()
+                        }</span>
+                        <span class="cov8" title="1">if curr == l.tail </span><span class="cov0" title="0">{
+                                return l.PopBack()
+                        }</span>
+                        <span class="cov8" title="1">curr.prev.next = curr.next
+                        curr.next.prev = curr.prev
+                        return val</span>
+                }
+                <span class="cov8" title="1">curr = curr.next</span>
+        }
+        <span class="cov8" title="1">return ""</span>
+}
+
+func (l *LinkedList) Find(value string) bool <span class="cov8" title="1">{
+        curr := l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                if curr.value == value </span><span class="cov8" title="1">{
+                        return true
+                }</span>
+                <span class="cov8" title="1">curr = curr.next</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
+func (l *LinkedList) Read(w io.Writer) <span class="cov8" title="1">{
+        if w == nil </span><span class="cov0" title="0">{
+                w = io.Discard
+        }</span>
+        <span class="cov8" title="1">curr := l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                fmt.Fprintf(w, "%s ", curr.value)
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintln(w)</span>
+}
+
+func (l *LinkedList) ReadReverse(w io.Writer) <span class="cov8" title="1">{
+        if w == nil </span><span class="cov0" title="0">{
+                w = io.Discard
+        }</span>
+        <span class="cov8" title="1">curr := l.tail
+        for curr != nil </span><span class="cov8" title="1">{
+                fmt.Fprintf(w, "%s ", curr.value)
+                curr = curr.prev
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintln(w)</span>
+}
+
+func (l *LinkedList) SaveBin(w io.Writer) error <span class="cov8" title="1">{
+        count := 0
+        curr := l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                count++
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">binary.Write(w, binary.LittleEndian, int32(count))
+        curr = l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                binary.Write(w, binary.LittleEndian, int32(len(curr.value)))
+                w.Write([]byte(curr.value))
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (l *LinkedList) LoadBin(r io.Reader) error <span class="cov8" title="1">{
+        var count int32
+        binary.Read(r, binary.LittleEndian, &amp;count)
+        for i := 0; i &lt; int(count); i++ </span><span class="cov8" title="1">{
+                var len int32
+                binary.Read(r, binary.LittleEndian, &amp;len)
+                buf := make([]byte, len)
+                io.ReadFull(r, buf)
+                l.PushBack(string(buf))
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (l *LinkedList) SaveText(w io.Writer) error <span class="cov8" title="1">{
+        count := 0
+        curr := l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                count++
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintf(w, "%d ", count)
+        curr = l.head
+        for curr != nil </span><span class="cov8" title="1">{
+                fmt.Fprintf(w, "%s ", curr.value)
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (l *LinkedList) LoadText(r io.Reader) error <span class="cov8" title="1">{
+        var count int
+        fmt.Fscanf(r, "%d", &amp;count)
+        for i := 0; i &lt; count; i++ </span><span class="cov8" title="1">{
+                var str string
+                fmt.Fscanf(r, "%s", &amp;str)
+                l.PushBack(str)
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package data_structures
+
+import (
+        "encoding/binary"
+        "fmt"
+        "io"
+)
+
+type qNode struct {
+        value string
+        next  *qNode
+}
+
+type Queue struct {
+        head *qNode
+        tail *qNode
+}
+
+func NewQueue() *Queue <span class="cov8" title="1">{
+        return &amp;Queue{head: nil, tail: nil}
+}</span>
+
+func (q *Queue) Push(value string) <span class="cov8" title="1">{
+        newNode := &amp;qNode{value: value}
+        if q.tail == nil </span><span class="cov8" title="1">{
+                q.head = newNode
+                q.tail = newNode
+        }</span> else<span class="cov8" title="1"> {
+                q.tail.next = newNode
+                q.tail = newNode
+        }</span>
+}
+
+func (q *Queue) Pop() string <span class="cov8" title="1">{
+        if q.head == nil </span><span class="cov8" title="1">{
+                return ""
+        }</span>
+        <span class="cov8" title="1">val := q.head.value
+        q.head = q.head.next
+        if q.head == nil </span><span class="cov8" title="1">{
+                q.tail = nil
+        }</span>
+        <span class="cov8" title="1">return val</span>
+}
+
+func (q *Queue) Read(w io.Writer) <span class="cov8" title="1">{
+        if w == nil </span><span class="cov0" title="0">{
+                w = io.Discard
+        }</span>
+        <span class="cov8" title="1">curr := q.head
+        for curr != nil </span><span class="cov8" title="1">{
+                fmt.Fprintf(w, "%s ", curr.value)
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintln(w)</span>
+}
+
+func (q *Queue) SaveBin(w io.Writer) error <span class="cov8" title="1">{
+        count := 0
+        curr := q.head
+        for curr != nil </span><span class="cov8" title="1">{
+                count++
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">binary.Write(w, binary.LittleEndian, int32(count))
+        curr = q.head
+        for curr != nil </span><span class="cov8" title="1">{
+                binary.Write(w, binary.LittleEndian, int32(len(curr.value)))
+                w.Write([]byte(curr.value))
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (q *Queue) LoadBin(r io.Reader) error <span class="cov8" title="1">{
+        var count int32
+        binary.Read(r, binary.LittleEndian, &amp;count)
+        for i := 0; i &lt; int(count); i++ </span><span class="cov8" title="1">{
+                var len int32
+                binary.Read(r, binary.LittleEndian, &amp;len)
+                buf := make([]byte, len)
+                io.ReadFull(r, buf)
+                q.Push(string(buf))
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (q *Queue) SaveText(w io.Writer) error <span class="cov8" title="1">{
+        count := 0
+        curr := q.head
+        for curr != nil </span><span class="cov8" title="1">{
+                count++
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintf(w, "%d ", count)
+        curr = q.head
+        for curr != nil </span><span class="cov8" title="1">{
+                fmt.Fprintf(w, "%s ", curr.value)
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (q *Queue) LoadText(r io.Reader) error <span class="cov8" title="1">{
+        var count int
+        fmt.Fscanf(r, "%d", &amp;count)
+        for i := 0; i &lt; count; i++ </span><span class="cov8" title="1">{
+                var str string
+                fmt.Fscanf(r, "%s", &amp;str)
+                q.Push(str)
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package data_structures
+
+import (
+        "encoding/binary"
+        "fmt"
+        "io"
+)
+
+type sNode struct {
+        value string
+        next  *sNode
+}
+
+type Stack struct {
+        top *sNode
+}
+
+func NewStack() *Stack <span class="cov8" title="1">{
+        return &amp;Stack{top: nil}
+}</span>
+
+func (s *Stack) Push(value string) <span class="cov8" title="1">{
+        s.top = &amp;sNode{value: value, next: s.top}
+}</span>
+
+func (s *Stack) Pop() string <span class="cov8" title="1">{
+        if s.top == nil </span><span class="cov8" title="1">{
+                return ""
+        }</span>
+        <span class="cov8" title="1">val := s.top.value
+        s.top = s.top.next
+        return val</span>
+}
+
+func (s *Stack) Read(w io.Writer) <span class="cov8" title="1">{
+        if w == nil </span><span class="cov0" title="0">{
+                w = io.Discard
+        }</span>
+        <span class="cov8" title="1">curr := s.top
+        for curr != nil </span><span class="cov8" title="1">{
+                fmt.Fprintf(w, "%s ", curr.value)
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintln(w)</span>
+}
+
+func (s *Stack) SaveBin(w io.Writer) error <span class="cov8" title="1">{
+        count := 0
+        curr := s.top
+        for curr != nil </span><span class="cov8" title="1">{
+                count++
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">binary.Write(w, binary.LittleEndian, int32(count))
+        curr = s.top
+        for curr != nil </span><span class="cov8" title="1">{
+                binary.Write(w, binary.LittleEndian, int32(len(curr.value)))
+                w.Write([]byte(curr.value))
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (s *Stack) LoadBin(r io.Reader) error <span class="cov8" title="1">{
+        var count int32
+        binary.Read(r, binary.LittleEndian, &amp;count)
+        var temp []string
+        for i := 0; i &lt; int(count); i++ </span><span class="cov8" title="1">{
+                var len int32
+                binary.Read(r, binary.LittleEndian, &amp;len)
+                buf := make([]byte, len)
+                io.ReadFull(r, buf)
+                temp = append(temp, string(buf))
+        }</span>
+        <span class="cov8" title="1">for i := len(temp) - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
+                s.Push(temp[i])
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (s *Stack) SaveText(w io.Writer) error <span class="cov8" title="1">{
+        count := 0
+        curr := s.top
+        for curr != nil </span><span class="cov8" title="1">{
+                count++
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintf(w, "%d ", count)
+        curr = s.top
+        for curr != nil </span><span class="cov8" title="1">{
+                fmt.Fprintf(w, "%s ", curr.value)
+                curr = curr.next
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (s *Stack) LoadText(r io.Reader) error <span class="cov8" title="1">{
+        var count int
+        fmt.Fscanf(r, "%d", &amp;count)
+        temp := make([]string, count)
+        for i := 0; i &lt; count; i++ </span><span class="cov8" title="1">{
+                fmt.Fscanf(r, "%s", &amp;temp[i])
+        }</span>
+        <span class="cov8" title="1">for i := count - 1; i &gt;= 0; i-- </span><span class="cov8" title="1">{
+                s.Push(temp[i])
+        }</span>
+        <span class="cov8" title="1">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package main
+
+import (
+        "lab3/data_structures"
+        "os"
+)
+
+func main() <span class="cov0" title="0">{
+        arr1 := data_structures.NewArray()
+        arr1.PushBack("Apple")
+        arr1.PushBack("Banana")
+
+        binOut, _ := os.Create("arr.bin")
+        arr1.SaveBin(binOut)
+        binOut.Close()
+
+        txtOut, _ := os.Create("arr.txt")
+        arr1.SaveText(txtOut)
+        txtOut.Close()
+
+        arr2 := data_structures.NewArray()
+        binIn, _ := os.Open("arr.bin")
+        arr2.LoadBin(binIn)
+        binIn.Close()
+        arr2.Read(os.Stdout)
+
+        arr3 := data_structures.NewArray()
+        txtIn, _ := os.Open("arr.txt")
+        arr3.LoadText(txtIn)
+        txtIn.Close()
+        arr3.Read(os.Stdout)
+}</span>
+
+//go test ./...
+//go run main.go
+// go test -coverprofile=coverage.out ./...
+// go tool cover -html=coverage.out -o coverage.html
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
